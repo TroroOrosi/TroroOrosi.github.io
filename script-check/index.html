@@ -435,7 +435,7 @@ function extractCandidates(rawText) {
     const isLowOnly = !hasResearch && !calc && LOW_PRIORITY_RE.test(text);
     // 単純な「1つ目」「3つ」等の序数・個数だけの文も低優先へ（研究語・%・割・倍・万・億・年号・金額が無い場合）
     const hasStrongNum = /[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|万円|億円|万人|億人|件|世紀|ドル|\$)|(?:19|20)\d{2}\s*年|[0-9０-９]+月[0-9０-９]+日|[一二三四五六七八九十]+割/.test(text);
-    // 「登録者500人で広告収益」のように、数字が参加・収益・料金の条件になっている文は優先へ（Duet 初回素材で見つけた取りこぼし）
+    // 「登録者500人で広告収益」のように、数字が参加・収益・料金の条件になっている文は優先へ
     const isCondition = hasNumber && CONDITION_RE.test(text);
     if (isLowOnly || (!hasResearch && !calc && !hasStrongNum && !isCondition &&!/(?:約|平均|以上|以下|超え|未満)/.test(text))) {
       low.push(item);
