@@ -501,17 +501,21 @@
           <span class="router-role">普段のAIに仕事を任せたい方</span>
           <span class="router-go">5. 貼り付け手順と9つの失敗例 →</span>
         </a>
+        <a class="router-item" href="https://troroorosi.github.io/test-weakening-audit/" target="_blank" rel="noopener">
+          <span class="router-role">Python開発者・AI PRレビュアー</span>
+          <span class="router-go">6. AI PRテスト弱体化実測とAST監査 →</span>
+        </a>
       </div>
     </div>
 
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#tools">5つの公開実物の詳細を見る</a>
+      <a class="btn btn-primary" href="#tools">6つの公開実物の詳細を見る</a>
       <a class="btn btn-sub" href="#services">実務の相談・依頼を見る</a>
     </div>
   </section>
 
   <section id="tools">
-    <h2>いまブラウザでそのまま使える実物（5件）</h2>
+    <h2>いまブラウザでそのまま使える実物（6件）</h2>
     <p class="sec-lead">すべてソースコードを公開しています。原稿チェック系の 3 ツールは、原稿本文を外部サーバーへ送らずブラウザ内で処理します。</p>
 
     <div class="grid">
@@ -595,6 +599,22 @@
         <div class="card-links">
           <a href="https://github.com/TroroOrosi/ai-work-handoff" target="_blank" rel="noopener">手順を開く</a>
           <a href="https://github.com/TroroOrosi/ai-work-handoff/blob/main/examples/goal-drift.md" target="_blank" rel="noopener">9つの場面と35例</a>
+        </div>
+      </article>
+
+      <article class="card" id="tool-twaudit">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">実測80PR＋ゼロ依存CLI</span>
+            <span class="tag">Python AST テスト監査</span>
+          </div>
+          <h3>6. AIエージェントPRのテスト弱体化実測と監査CLI（test-weakening-audit）</h3>
+          <p>実在の公開 Python OSS リポジトリ 80 PR（マージ済み AI vs 同一リポジトリ人間 PR 30組＝60本＋クローズ済み未マージ AI PR 20本＋初回コミット 50本）を完全ファイル AST＋tokenize で比較。単純 diff 正規表現の誤警告率 47.4 / 100 を AST 高深刻度で 9.0 / 100（81% 減）へ抑え、1 コマンドで手元差分や任意 PR を監査・再集計できます。</p>
+          <p class="card-meta">全高深刻度 9 本を実パッチ精査済み（7 本は正当変更、2 本は要確認、悪意ある弱体化は 0 本）。Python 3.10+ 標準ライブラリのみで動作（21 検査 PASS）。</p>
+        </div>
+        <div class="card-links">
+          <a href="https://troroorosi.github.io/test-weakening-audit/" target="_blank" rel="noopener">事例ビューアを開く</a>
+          <a href="https://github.com/TroroOrosi/test-weakening-audit" target="_blank" rel="noopener">GitHub（CLI・データ・レポート）</a>
         </div>
       </article>
     </div>
