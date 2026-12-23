@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#1d4e42"/>
+  <rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#f6f3eb" stroke-width="2.5"/>
+  <text x="32" y="45" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN',Georgia,serif" font-size="38" font-weight="700" fill="#f6f3eb">F</text>
+</svg>

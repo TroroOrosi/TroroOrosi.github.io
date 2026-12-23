@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://troroorosi.github.io/sitemap.xml
