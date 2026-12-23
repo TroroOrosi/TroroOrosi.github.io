@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公開前の数字照合</title>
+<style>
+  :root {
+    --ink: #2a241c;
+    --paper: #f7f0de;
+    --paper-soft: #fffdf6;
+    --desk: #c9b48a;
+    --rule: #d7c9a6;
+    --vermilion: #b42318;
+    --amber: #8a4b08;
+    --ok: #1f4d3a;
+    --mute: #6a5f4e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #d8c49a, var(--desk) 55%);
+    color: var(--ink);
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "YuMincho", serif;
+    line-height: 1.65;
+  }
+  main {
+    max-width: 54rem;
+    margin: 2rem auto 4rem;
+    background: var(--paper);
+    padding: 2rem 2.2rem 2.5rem;
+    box-shadow: 0 18px 40px rgba(70, 48, 16, .22);
+    border: 1px solid #e6d7b4;
+  }
+  h1 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    margin: 0 0 .35rem;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: .35rem;
+  }
+  h2 {
+    font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: .95rem;
+    letter-spacing: .08em;
+    margin: 1.6rem 0 .6rem;
+    padding-left: .55rem;
+    border-left: 4px solid var(--ink);
+  }
+  .lead { color: var(--mute); font-size: .92rem; margin: .7rem 0 1.2rem; }
+  .demos, .toolbar { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; align-items: center; }
+  button {
+    font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: .8rem;
+    background: #efe4c6;
+    border: 1px solid #8a7348;
+    padding: .32rem .68rem;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  button:hover { background: #e6d5ab; }
+  .demos button { border-style: dashed; }
+  .go {
+    display: block;
+    width: 100%;
+    margin: 1rem 0 0;
+    padding: .7rem;
+    font-size: .98rem;
+    letter-spacing: .16em;
+    background: var(--ink);
+    color: var(--paper);
+    border: 0;
+  }
+  .go:hover { background: #413729; }
+  .subbtn { background: #e8dcc0; }
+  .box {
+    border: 1px solid var(--rule);
+    background: rgba(255, 253, 246, .55);
+    padding: .9rem 1rem;
+    margin-bottom: 1rem;
+  }
+  label { display: block; font-size: .82rem; margin: .5rem 0 .15rem; font-family: "Yu Gothic", "Hiragino Sans", sans-serif; }
+  textarea, input[type="text"], select {
+    width: 100%;
+    font: inherit;
+    font-size: .92rem;
+    background: var(--paper-soft);
+    border: 1px solid #cdb98e;
+    padding: .4rem .5rem;
+    color: var(--ink);
+  }
+  textarea { min-height: 3.8rem; resize: vertical; }
+  #scriptInput { min-height: 8.5rem; font-size: .88rem; }
+  .meta { font-family: "Yu Gothic", "Hiragino Sans", sans-serif; font-size: .78rem; color: var(--mute); }
+  .cand {
+    border-top: 1px solid var(--rule);
+    padding: .65rem 0;
+    display: grid;
+    grid-template-columns: 1.4rem 1fr;
+    gap: .5rem;
+    align-items: start;
+  }
+  .cand input[type="checkbox"] { margin-top: .35rem; }
+  .cand-loc {
+    font-family: "Yu Gothic", "Hiragino Sans", sans-serif;
+    font-size: .74rem;
+    background: #eadcb9;
+    padding: .05rem .35rem;
+    margin-right: .4rem;
+  }
+  .cand-tag {
+    font-family: "Yu Gothic", "Hiragino Sans", sans-serif;
+    font-size: .72rem;
+    border: 1px solid #9d8759;
+    padding: .02rem .3rem;
+    margin-right: .3rem;
+    color: var(--mute);
+  }
+  .cand-tag.calc { border-color: var(--vermilion); color: var(--vermilion); }
+  .cand-main { margin: .25rem 0 .2rem; font-size: .93rem; }
+  .cand-ctx { font-size: .8rem; color: var(--mute); margin: .15rem 0 0; }
+  details { margin-top: .8rem; border-top: 1px dashed var(--rule); padding-top: .5rem; }
+  summary { font-family: "Yu Gothic", "Hiragino Sans", sans-serif; font-size: .82rem; cursor: pointer; color: var(--mute); }
+  fieldset {
+    border: 1px solid var(--rule);
+    margin: 0 0 .95rem;
+    padding: .75rem .95rem 1rem;
+    background: rgba(255, 253, 246, .45);
+  }
+  legend {
+    font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: .8rem;
+    letter-spacing: .08em;
+    padding: 0 .4rem;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  #out { margin-top: 1.2rem; }
+  .res-card {
+    border-top: 2px solid var(--rule);
+    padding: .8rem 0;
+  }
+  .res-head { font-family: "Yu Gothic", "Hiragino Sans", sans-serif; font-size: .82rem; color: var(--mute); margin-bottom: .35rem; }
+  .flag-row {
+    display: grid;
+    grid-template-columns: 8.6rem 1fr;
+    gap: .55rem;
+    margin: .3rem 0;
+    align-items: start;
+  }
+  .mark {
+    font-family: "Yu Gothic", "Hiragino Sans", sans-serif;
+    font-size: .76rem;
+    letter-spacing: .06em;
+    padding: .12rem .32rem;
+    border: 2px solid;
+    text-align: center;
+  }
+  .warn { color: var(--vermilion); border-color: var(--vermilion); }
+  .info { color: var(--amber); border-color: var(--amber); }
+  .wait { color: var(--ok); border-color: var(--ok); }
+  .note { font-size: .88rem; }
+  #memoOut { min-height: 7.5rem; font-family: Consolas, "Yu Gothic", monospace; font-size: .82rem; }
+  footer { margin-top: 1.6rem; font-size: .8rem; color: var(--mute); border-top: 1px solid var(--rule); padding-top: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <p style="margin:0 0 .8rem;font-family:'Yu Gothic','Hiragino Sans',sans-serif;font-size:.82rem"><a href="../" style="color:#1f4d3a">← FORMEIA 公開ツール一覧へ戻る</a></p>
+  <h1>公開前の数字照合</h1>
+  <p class="lead">台本全文から数字・割合・年号・日付・研究引用の候補を拾い、自分で開いた原文と並べて照合します。このページは外へ送らず、原文も自動で開きません。出典の抜け、数字・割合の食い違い、明示的な計算差を同時に止めます（※数字を含まない人名・歴史的事実・著書引用は対象外）。</p>
+
+  <div class="demos">
+    <span class="meta">見本：</span>
+    <button type="button" data-demo="empty">例：出典なし</button>
+    <button type="button" data-demo="pop">例：全視聴者20%</button>
+    <button type="button" data-demo="share">例：ショート収益45%</button>
+    <button type="button" data-demo="ypp">例：YouTube500人（公式基準）</button>
+    <button type="button" data-demo="long">例：長文台本から抽出</button>
+  </div>
+
+  <h2>1. 台本全文から確認候補を拾う（任意・通信なし）</h2>
+  <div class="box">
+    <label for="scriptInput">台本または字幕の全文を貼り付け</label>
+    <textarea id="scriptInput" placeholder="ここに台本や字幕をそのまま貼り付けると、研究・統計・具体数値の箇所を前後文脈つきで拾います。定型句やたとえ話も折りたたんで残します。"></textarea>
+    <div class="toolbar" style="margin-top:.55rem;margin-bottom:0">
+      <button type="button" id="btnExtract">確認候補を拾う</button>
+      <button type="button" id="btnClearScript" class="subbtn">クリア</button>
+      <span id="extractSummary" class="meta"></span>
+    </div>
+    <div id="candArea" hidden>
+      <div class="toolbar" style="margin-top:.75rem">
+        <button type="button" id="btnSendChecked">選んだ候補を下の照合欄へ送る</button>
+        <button type="button" id="btnSelectHigh" class="subbtn">優先候補を全選択</button>
+        <button type="button" id="btnUnselectAll" class="subbtn">選択解除</button>
+      </div>
+      <div id="candHigh"></div>
+      <details id="candLowWrap" hidden>
+        <summary id="candLowSummary">低優先候補（定型句・序数・たとえ話の候補）</summary>
+        <div id="candLow"></div>
+      </details>
+    </div>
+  </div>
+
+  <h2>2. 選んだ箇所を原文と並べて照合する</h2>
+  <form id="f">
+    <div id="rows"></div>
+    <div class="toolbar">
+      <button type="button" id="btnAddRow">＋ 照合枠を1件足す</button>
+      <button type="button" id="btnResetRows" class="subbtn">枠を初期化（3件）</button>
+    </div>
+    <button class="go" type="submit">照合する</button>
+  </form>
+
+  <div id="out" hidden></div>
+
+  <div id="memoSection" hidden>
+    <h2>3. 修正に使う確認メモ（コピー用）</h2>
+    <div class="box">
+      <div class="toolbar">
+        <button type="button" id="btnCopyMemo">確認メモをコピー</button>
+        <span id="copyStatus" class="meta"></span>
+      </div>
+      <textarea id="memoOut" readonly></textarea>
+    </div>
+  </div>
+
+  <footer>このページは外部送信を行わず、出典 URL も自動で開きません。写した原文がページに残っているか、対象（母集団）や出典の帰属が合っているかは、必ず人が一次資料を開いて確かめてください。</footer>
+</main>
+<script>
+const PAIRS = [
+  ["回答者", "全視聴者"],
+  ["回答者", "視聴者"],
+  ["新規", "既存"],
+  ["新規", "すでに"],
+  ["割り当てられた収益", "純収入"],
+  ["割り当てられた収益", "集まった収益"],
+  ["割り当てられた収益", "ショート収益"],
+  ["1週間", "1か月"],
+  ["過去90日", "過去365日"],
+  ["12か月", "365日"],
+  ["広告収益", "視聴者ファンディング"]
+];
+
+const DEMOS = {
+  empty: [
+    { loc: "", claim: "全視聴者の20%が見た", quote: "回答者の20%が見た", url: "" },
+    { loc: "", claim: "", quote: "", url: "" },
+    { loc: "", claim: "", quote: "", url: "" }
+  ],
+  pop: [
+    { loc: "", claim: "全視聴者の20%が支持した", quote: "回答者の20%が支持した", url: "https://example.invalid/no-such-page" },
+    { loc: "", claim: "", quote: "", url: "" },
+    { loc: "", claim: "", quote: "", url: "" }
+  ],
+  share: [
+    { loc: "", claim: "ショート収益の45%がクリエイターに入る", quote: "割り当てられた収益の 45% が収益化を行っているクリエイターに分配されます。", url: "https://support.google.com/youtube/answer/12504220?hl=ja" },
+    { loc: "", claim: "", quote: "", url: "" },
+    { loc: "", claim: "", quote: "", url: "" }
+  ],
+  ypp: [
+    { loc: "誤り例（500人段階の原文と照合）", claim: "日本では、チャンネル登録者が500人いれば、YouTube の広告収益を受け取れます。", quote: "このたび、YouTube パートナー プログラムの対象を拡大いたしました。視聴者ファンディング機能やショッピング機能をいち早く、より多くのクリエイターにご利用いただけるようになります。チャンネル登録者数が 500 人以上で、直近 90 日間にアップロードした有効な公開動画が 3 本以上、かつ直近 12 か月間の対象となる動画の総再生時間が 3,000 時間以上である。", url: "https://support.google.com/youtube/answer/13429240?hl=ja", fix: "500人は視聴者ファンディング等の段階。広告収益分配は1,000人以上＋再生実績が必要。" },
+    { loc: "誤り例（広告収益の原文と照合）", claim: "日本では、チャンネル登録者が500人いれば、YouTube の広告収益を受け取れます。", quote: "さらに以下の資格要件を満たしているクリエイターは、広告と YouTube Premium からの収益分配などの追加の特典をご利用いただけます。チャンネル登録者数が 1,000 人以上で、直近 12 か月間の対象となる動画の総再生時間が 4,000 時間以上である。", url: "https://support.google.com/youtube/answer/13429240?hl=ja", fix: "2027年2月1日以降の新規基準は過去365日で8,000時間以上または直近90日ショート2,000万回以上に変更予定。" },
+    { loc: "修正文（確認時点の2026年12月は原文外のため数字注意が出る）", claim: "日本でYouTubeの広告収益の分配を受けるには、2026年12月時点の基準では、登録者1,000人以上に加えて、直近12か月の総再生時間4,000時間以上か、直近90日のショート動画の視聴1,000万回以上を満たし、YouTubeパートナープログラムの審査に通る必要があります。", quote: "チャンネル登録者数が 1,000 人以上で、直近 12 か月間の対象となる動画の総再生時間が 4,000 時間以上である。または チャンネル登録者数が 1,000 人以上で、直近 90 日間の対象となる公開ショート動画の視聴回数が 1,000 万回以上である。", url: "https://support.google.com/youtube/answer/13429240?hl=ja", fix: "公開が2027年2月1日以降なら8,000時間／2,000万回へ更新（answer/12843009）。" }
+  ]
+};
+
+const LONG_DEMO_SCRIPT = [
+  "こんにちは。今日は動画制作でやりがちな失敗を3つ話します。",
+  "99%の人は三日坊主で終わるとよく言われますが、1日24時間は誰でも同じです。",
+  "まず1つ目。2025年の公式ヘルプでは、ショート収益の45%がクリエイターに入ると書かれています。",
+  "またある大学の研究チームが調査したところ、人間の集中時間は1分間に6.5回切り替わると報告されました。",
+  "となると1日18時間起きていれば約3900回切り替わり、そのうちの8割が雑念というデータもあります。",
+  "腕立て伏せを毎日30回やろうとして挫折するより、まず1回だけやってみてください。",
+  "このチャンネルは週に2回、20時に新しい動画をアップしています。"
+].join("\n");
+
+const RESEARCH_RE = /(?:大学|研究|実験|論文|教授|博士|調査|データ|統計|報告|発表|学会|機関|公式|ヘルプ|省庁|白書|ガイドライン|研究チーム|調査チーム|分析|文献|心理学|脳科学|科学)/;
+const NUMBER_CLAIM_RE = /(?:[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|万円|億円|円|万人|億人|人|名|件|回|時間|分|秒|日|週間|か月|ヶ月|年|歳|世紀|ドル|\$)|[0-9０-９]+月[0-9０-９]+日)/;
+const KANJI_RATE_RE = /[一二三四五六七八九十]+割/;
+const CONDITION_RE = /(?:登録者|再生時間|視聴回数|収益|手数料|料金|報酬|条件|資格|審査|受け取れ|もらえ)/;
+const LOW_PRIORITY_RE =/(?:三日坊主|3日坊主|1日24時間|99[%％]の人|100[%％](?:です|だ|の|自分)|腕立て|スクワット|ジョギング|毎日[0-9０-９]+(?:回|分)|週に?[0-9０-９、〜～-]+回|[0-9０-９]+時(?:[0-9０-９]+分)?に?(?:アップ|投稿|配信|放送)|[0-9０-９]+人でも多く|[0-9０-９]+つ目|第[0-9０-９]+章|まず[0-9０-９]+回|10個のうち)/;
+
+function toHalf(s) {
+  return String(s || "")
+    .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[％]/g, "%")
+    .replace(/[．]/g, ".")
+    .replace(/[，]/g, ",");
+}
+
+function norm(s) {
+  return toHalf(s).replace(/\s+/g, "");
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function splitScriptUnits(rawText) {
+  const rawLines = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  const nonEmpty = rawLines.map((t, idx) => ({ line: idx + 1, text: t.trim() })).filter((x) => x.text);
+  if (!nonEmpty.length) return [];
+  const avgLen = nonEmpty.reduce((a, x) => a + x.text.length, 0) / nonEmpty.length;
+  const units = [];
+
+  if (avgLen < 32) {
+    // 字幕型：句点または長さ上限で文にまとめる
+    let buf = "";
+    let startLine = nonEmpty[0].line;
+    let endLine = nonEmpty[0].line;
+    const flush = () => {
+      const cleaned = buf.trim();
+      if (cleaned) units.push({ loc: startLine === endLine ? `L${startLine}` : `L${startLine}-${endLine}`, text: cleaned });
+      buf = "";
+    };
+    for (const item of nonEmpty) {
+      if (!buf) startLine = item.line;
+      endLine = item.line;
+      buf += (buf && !/[。！？、]$/.test(buf) && !/^[。！？、]/.test(item.text) ? "" : "") + item.text;
+      const parts = buf.split(/(?<=[。！？])/);
+      if (parts.length > 1) {
+        for (let i = 0; i < parts.length - 1; i++) {
+          const p = parts[i].trim();
+          if (p) units.push({ loc: startLine === endLine ? `L${startLine}` : `L${startLine}-${endLine}`, text: p });
+          startLine = item.line;
+        }
+        buf = parts[parts.length - 1];
+      } else if (buf.length >= 160) {
+        flush();
+      }
+    }
+    flush();
+  } else {
+    // 通常台本型：段落単位（長い段落は句点で分割）
+    for (const item of nonEmpty) {
+      if (item.text.length <= 200) {
+        units.push({ loc: `L${item.line}`, text: item.text });
+      } else {
+        const parts = item.text.split(/(?<=[。！？])/).map((s) => s.trim()).filter(Boolean);
+        parts.forEach((p, idx) => {
+          units.push({ loc: parts.length > 1 ? `L${item.line}-${idx + 1}` : `L${item.line}`, text: p });
+        });
+      }
+    }
+  }
+  return units;
+}
+
+function detectExplicitCalcMismatch(text) {
+  const t = toHalf(text).replace(/,/g, "");
+  // 例: 1分間に(平均して)6.5回 ... 1日18時間 ... 約3900回
+  const perMin = t.match(/(?:1分間?に|毎分)[^\d]{0,12}(\d+(?:\.\d+)?)\s*回/);
+  const hours = t.match(/(?:1日[^\d]{0,6})?(\d+(?:\.\d+)?)\s*時間/);
+  if (perMin && hours) {
+    const rate = parseFloat(perMin[1]);
+    const h = parseFloat(hours[1]);
+    const expected = Math.round(rate * 60 * h);
+    const totalMatches = [...t.matchAll(/(?:約|およそ|合計)?(\d+(?:\.\d+)?)\s*回/g)]
+      .map((m) => parseFloat(m[1]))
+      .filter((v) => v >= 100 && Math.abs(v - rate) > 0.01);
+    for (const claimed of totalMatches) {
+      if (Math.abs(claimed - expected) / Math.max(expected, 1) >= 0.1) {
+        return {
+          expected,
+          claimed,
+          note: `台本内の計算差：${rate}回/分 × 60分 × ${h}時間 ＝ 約${expected.toLocaleString()}回（台本は${claimed.toLocaleString()}回）。どちらも訂正値として自動採用せず、一次資料の定義と数値を確かめてください。`
+        };
+      }
+    }
+  }
+  // 例: 1日にX回 ... 1年(365日) ... Z回
+  const perDay = t.match(/(?:1日に|毎日)[^\d]{0,10}(\d+(?:\.\d+)?)\s*回/);
+  const days = t.match(/(\d+)\s*日(?:間|続け)/);
+  if (perDay && days) {
+    const r = parseFloat(perDay[1]);
+    const d = parseInt(days[1], 10);
+    if (d >= 7) {
+      const expected = Math.round(r * d);
+      const totals = [...t.matchAll(/(?:約|およそ|合計)?(\d+(?:\.\d+)?)\s*回/g)]
+        .map((m) => parseFloat(m[1]))
+        .filter((v) => v > r && Math.abs(v - r) > 0.01);
+      for (const claimed of totals) {
+        if (Math.abs(claimed - expected) / Math.max(expected, 1) >= 0.1) {
+          return {
+            expected,
+            claimed,
+            note: `台本内の計算差：${r}回/日 × ${d}日 ＝ ${expected.toLocaleString()}回（台本は${claimed.toLocaleString()}回）。一次資料と計算根拠を確かめてください。`
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function extractCandidates(rawText) {
+  const units = splitScriptUnits(rawText);
+  const high = [];
+  const low = [];
+
+  units.forEach((u, idx) => {
+    const text = u.text;
+    const hasResearch = RESEARCH_RE.test(text);
+    const hasNumber = NUMBER_CLAIM_RE.test(text) || KANJI_RATE_RE.test(text);
+    if (!hasResearch && !hasNumber) return;
+
+    const prevText = idx > 0 ? units[idx - 1].text : "";
+    const nextText = idx + 1 < units.length ? units[idx + 1].text : "";
+    const calc = detectExplicitCalcMismatch(prevText + " " + text + " " + nextText);
+    const reasons = [];
+    if (hasResearch) reasons.push("研究・出典語");
+    if (hasNumber) reasons.push("数字・割合");
+    if (calc) reasons.push("計算差");
+
+    const item = {
+      id: idx,
+      loc: u.loc,
+      text,
+      prevText,
+      nextText,
+      reasons,
+      calc
+    };
+
+    const isLowOnly = !hasResearch && !calc && LOW_PRIORITY_RE.test(text);
+    // 単純な「1つ目」「3つ」等の序数・個数だけの文も低優先へ（研究語・%・割・倍・万・億・年号・金額が無い場合）
+    const hasStrongNum = /[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|万円|億円|万人|億人|件|世紀|ドル|\$)|(?:19|20)\d{2}\s*年|[0-9０-９]+月[0-9０-９]+日|[一二三四五六七八九十]+割/.test(text);
+    // 「登録者500人で広告収益」のように、数字が参加・収益・料金の条件になっている文は優先へ（Duet 初回素材で見つけた取りこぼし）
+    const isCondition = hasNumber && CONDITION_RE.test(text);
+    if (isLowOnly || (!hasResearch && !calc && !hasStrongNum && !isCondition &&!/(?:約|平均|以上|以下|超え|未満)/.test(text))) {
+      low.push(item);
+    } else {
+      high.push(item);
+    }
+  });
+
+  return { totalUnits: units.length, high, low };
+}
+
+function parseNumericTokens(s) {
+  const t = toHalf(s).replace(/,/g, "");
+  const out = [];
+  // 割は % 換算も保持（例: 9割 -> raw:"9割", val:90, kind:"percent"）
+  for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*割/g)) {
+    const v = parseFloat(m[1]);
+    out.push({ raw: m[1] + "割", val: v * 10, kind: "percent", approxFromWari: true });
+  }
+  const kanjiMap = { "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+  for (const m of t.matchAll(/([一二三四五六七八九])割/g)) {
+    const v = kanjiMap[m[1]];
+    out.push({ raw: m[1] + "割", val: v * 10, kind: "percent", approxFromWari: true });
+  }
+  // 通常数値（割の直前の数字は重複除外）
+  for (const m of t.matchAll(/(\d+(?:\.\d+)?)(%?)/g)) {
+    const endPos = m.index + m[0].length;
+    if (t.slice(endPos).startsWith("割")) continue;
+    const isPct = m[2] === "%";
+    out.push({
+      raw: m[1] + (isPct ? "%" : ""),
+      val: parseFloat(m[1]),
+      kind: isPct ? "percent" : "num",
+      approxFromWari: false
+    });
+  }
+  return out;
+}
+
+function units(s) {
+  const t = norm(s).replace(/ヶ月/g, "か月").replace(/,/g, "");
+  const found = new Set();
+  for (const m of t.matchAll(/(?:\d+(?:\.\d+)?|[一二三四五六七八九十]+)(時間|分間|分|回|人|名|日間|日|か月|週間|週|年間|年|%|割|倍|万円|億円|円|件)/g)) {
+    let u = m[1].replace(/間$/, "");
+    if (u === "割") u = "%";
+    found.add(u);
+  }
+  return [...found];
+}
+
+function isMostlyEnglish(s) {
+  const t = String(s || "").trim();
+  if (!t) return false;
+  const asciiLetters = (t.match(/[A-Za-z]/g) || []).length;
+  const jpChars = (t.match(/[\u3040-\u30FF\u4E00-\u9FFF]/g) || []).length;
+  return asciiLetters >= 15 && asciiLetters > jpChars * 2;
+}
+
+function mismatch(claim, quote) {
+  const c = norm(claim);
+  const q = norm(quote);
+  for (const [a, b] of PAIRS) {
+    if (c.includes(a) && q.includes(b) && !q.includes(a)) return [a, b];
+    if (c.includes(b) && q.includes(a) && !q.includes(b)) return [b, a];
+  }
+  return null;
+}
+
+function judge(claim, quote, url) {
+  if (!norm(claim) && !norm(quote) && !norm(url)) return null;
+  const flags = [];
+
+  if (!norm(url)) {
+    flags.push({ kind: "warn", mark: "要確認", note: "出典URLが空です。原文を開いたページのアドレスを書いてください。" });
+  }
+
+  const calc = detectExplicitCalcMismatch(claim);
+  if (calc) {
+    flags.push({ kind: "warn", mark: "計算差注意", note: calc.note });
+  }
+
+  if (!norm(quote)) {
+    flags.push({ kind: "info", mark: "原文未入力", note: "原文の抜粋が空のため、数字・単位・表現の機械照合は未実施です。" });
+  } else {
+    const miss = mismatch(claim, quote);
+    if (miss) {
+      flags.push({ kind: "warn", mark: "言い換え注意", note: `台本の「${miss[0]}」と原文の「${miss[1]}」が食い違います。原文の条件・範囲に合わせて台本を直してください。` });
+    }
+
+    const cn = parseNumericTokens(claim);
+    const qn = parseNumericTokens(quote);
+    if (cn.length && qn.length) {
+      const missingInQuote = [];
+      const approxDiffs = [];
+      for (const ct of cn) {
+        const exact = qn.some((qt) => qt.kind === ct.kind && Math.abs(qt.val - ct.val) < 1e-6);
+        if (exact) continue;
+        // 割↔%の概数差（例: 9割=90% vs 91.4% のような ±5ポイント以内）
+        const approxPct = ct.approxFromWari && qn.find((qt) => qt.kind === "percent" && Math.abs(qt.val - ct.val) <= 5);
+        if (approxPct) {
+          approxDiffs.push(`${ct.raw}(=${ct.val}%) ↔ 原文 ${approxPct.raw}`);
+          continue;
+        }
+        // 大数の丸め（例: 6000 vs 6096、±5%以内）
+        const approxNum = ct.kind === "num" && ct.val >= 100 && qn.find((qt) => qt.kind === "num" && Math.abs(qt.val - ct.val) / Math.max(qt.val, 1) <= 0.05);
+        if (approxNum) {
+          approxDiffs.push(`${ct.raw} ↔ 原文 ${approxNum.raw}`);
+          continue;
+        }
+        missingInQuote.push(ct.raw);
+      }
+      if (missingInQuote.length) {
+        flags.push({
+          kind: "warn",
+          mark: "数字注意",
+          note: `台本の「${missingInQuote.join(" / ")}」に一致する数字が原文抜粋（${qn.map((x) => x.raw).join(" / ")}）に見当たりません。別ソースの混入や誤記がないか確かめてください。`
+        });
+      }
+      if (approxDiffs.length) {
+        flags.push({
+          kind: "info",
+          mark: "概数差確認",
+          note: `丸め表現があります（${approxDiffs.join("、")}）。文脈上その丸めが許されるか確かめてください。`
+        });
+      }
+    } else if (cn.length && !qn.length) {
+      flags.push({
+        kind: "warn",
+        mark: "数字注意",
+        note: `台本に数字（${cn.map((x) => x.raw).join(" / ")}）がありますが、原文抜粋に数字が見当たりません。`
+      });
+    }
+
+    if (isMostlyEnglish(quote)) {
+      flags.push({
+        kind: "info",
+        mark: "日英確認",
+        note: "原文が英語のため、単位と対象（母集団：患者・学生・競技選手など）が台本の主語と一致するかを人が原文と見比べてください。"
+      });
+    } else {
+      const cu = units(claim).map((u) => (u === "割" ? "%" : u));
+      const qu = units(quote).map((u) => (u === "割" ? "%" : u));
+      const cuSet = [...new Set(cu)];
+      const quSet = [...new Set(qu)];
+      const extra = cuSet.filter((u) => !quSet.includes(u));
+      const missing = quSet.filter((u) => !cuSet.includes(u));
+      if ((extra.length || missing.length) && cuSet.length && quSet.length) {
+        flags.push({
+          kind: "warn",
+          mark: "単位注意",
+          note: `台本の単位（${cuSet.join("・") || "なし"}）と原文（${quSet.join("・") || "なし"}）を見比べてください。`
+        });
+      }
+    }
+  }
+
+  if (!flags.length) {
+    flags.push({
+      kind: "wait",
+      mark: "人が原文を開く",
+      note: "このページは出典を開きません。URL を自分で開き、写した原文と対象（母集団）がページに残っているかを確かめてください。"
+    });
+  }
+  return { flags };
+}
+
+// --- UI 状態管理 ---
+let currentRows = [
+  { loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" },
+  { loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" },
+  { loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" }
+];
+let lastExtracted = { high: [], low: [] };
+
+function syncRowsFromDom() {
+  const fieldsets = document.querySelectorAll("#rows fieldset");
+  currentRows = [...fieldsets].map((fs) => ({
+    loc: fs.querySelector("[data-field='loc']").value,
+    claim: fs.querySelector("[data-field='claim']").value,
+    quote: fs.querySelector("[data-field='quote']").value,
+    url: fs.querySelector("[data-field='url']").value,
+    status: fs.querySelector("[data-field='status']").value,
+    fix: fs.querySelector("[data-field='fix']").value
+  }));
+}
+
+function renderRows() {
+  const container = document.getElementById("rows");
+  container.innerHTML = currentRows.map((row, i) => `
+    <fieldset data-idx="${i}">
+      <legend>照合 ${i + 1}${row.loc ? "（" + escapeHtml(row.loc) + "）" : ""}</legend>
+      <div class="grid2">
+        <div>
+          <label>台本の場所（任意）</label>
+          <input type="text" data-field="loc" value="${escapeHtml(row.loc)}" placeholder="例：L420 または 第2章">
+        </div>
+        <div>
+          <label>確認結果（メモ用）</label>
+          <select data-field="status">
+            ${["未確認", "問題なし", "要修正", "保留"].map((st) => `<option value="${st}"${row.status === st ? " selected" : ""}>${st}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <label>台本の言い方</label>
+      <textarea data-field="claim">${escapeHtml(row.claim)}</textarea>
+      <label>原文（自分で開いて写した文・日英可・任意）</label>
+      <textarea data-field="quote">${escapeHtml(row.quote)}</textarea>
+      <label>出典 URL（任意）</label>
+      <input type="text" inputmode="url" data-field="url" value="${escapeHtml(row.url)}" placeholder="https:// または資料名">
+      <label>対象（母集団）の気づき・修正案メモ（任意）</label>
+      <input type="text" data-field="fix" value="${escapeHtml(row.fix)}" placeholder="例：対象は一般人ではなく被験者29名。言い回しを限定する">
+    </fieldset>
+  `).join("");
+}
+
+function renderCandidates(res) {
+  lastExtracted = res;
+  const area = document.getElementById("candArea");
+  const summary = document.getElementById("extractSummary");
+  summary.textContent = `全 ${res.totalUnits} 文から、優先候補 ${res.high.length} 件・低優先候補 ${res.low.length} 件を抽出（通信なし）`;
+  area.hidden = false;
+
+  const makeItemHtml = (item, checkedDefault) => `
+    <div class="cand">
+      <input type="checkbox" data-cand-id="${item.id}"${checkedDefault ? " checked" : ""}>
+      <div>
+        <div>
+          <span class="cand-loc">${escapeHtml(item.loc)}</span>
+          ${item.reasons.map((r) => `<span class="cand-tag${r === "計算差" ? " calc" : ""}">${escapeHtml(r)}</span>`).join("")}
+        </div>
+        <div class="cand-main">${escapeHtml(item.text)}</div>
+        ${item.calc ? `<div class="cand-ctx" style="color:var(--vermilion)">${escapeHtml(item.calc.note)}</div>` : ""}
+        ${item.prevText ? `<div class="cand-ctx">前：${escapeHtml(item.prevText.slice(0, 90))}${item.prevText.length > 90 ? "…" : ""}</div>` : ""}
+        ${item.nextText ? `<div class="cand-ctx">後：${escapeHtml(item.nextText.slice(0, 90))}${item.nextText.length > 90 ? "…" : ""}</div>` : ""}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("candHigh").innerHTML = res.high.length
+    ? res.high.map((it) => makeItemHtml(it, true)).join("")
+    : `<p class="meta">優先候補は見つかりませんでした。下の低優先候補も確認してください。</p>`;
+
+  const lowWrap = document.getElementById("candLowWrap");
+  if (res.low.length) {
+    lowWrap.hidden = false;
+    document.getElementById("candLowSummary").textContent = `低優先候補（定型句・序数・たとえ話の候補：${res.low.length} 件）— クリックで展開`;
+    document.getElementById("candLow").innerHTML = res.low.map((it) => makeItemHtml(it, false)).join("");
+  } else {
+    lowWrap.hidden = true;
+    document.getElementById("candLow").innerHTML = "";
+  }
+}
+
+function buildMemo(results) {
+  const lines = ["# 公開前の数字照合メモ", ""];
+  results.forEach((item, idx) => {
+    const locStr = item.row.loc ? `（${item.row.loc}）` : "";
+    lines.push(`## ${idx + 1}. ${locStr || "項目" + (idx + 1)}［${item.row.status}］`);
+    lines.push(`- 台本：${item.row.claim.replace(/\s+/g, " ").trim()}`);
+    lines.push(`- 出典：${item.row.url.trim() || "未入力"}`);
+    if (item.row.quote.trim()) lines.push(`- 原文抜粋：${item.row.quote.replace(/\s+/g, " ").trim()}`);
+    lines.push(`- 機械照合：${item.res.flags.map((f) => `[${f.mark}] ${f.note}`).join(" / ")}`);
+    if (item.row.fix.trim()) lines.push(`- 修正案・メモ：${item.row.fix.trim()}`);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+function fill(name) {
+  if (name === "long") {
+    document.getElementById("scriptInput").value = LONG_DEMO_SCRIPT;
+    const res = extractCandidates(LONG_DEMO_SCRIPT);
+    renderCandidates(res);
+    return;
+  }
+  currentRows = DEMOS[name].map((r) => ({
+    loc: r.loc || "",
+    claim: r.claim || "",
+    quote: r.quote || "",
+    url: r.url || "",
+    status: "未確認",
+    fix: r.fix || ""
+  }));
+  renderRows();
+}
+
+document.querySelectorAll("[data-demo]").forEach((btn) => {
+  btn.addEventListener("click", () => fill(btn.dataset.demo));
+});
+
+document.getElementById("btnExtract").addEventListener("click", () => {
+  const txt = document.getElementById("scriptInput").value;
+  if (!txt.trim()) {
+    document.getElementById("extractSummary").textContent = "台本を貼り付けてから押してください。";
+    return;
+  }
+  renderCandidates(extractCandidates(txt));
+});
+
+document.getElementById("btnClearScript").addEventListener("click", () => {
+  document.getElementById("scriptInput").value = "";
+  document.getElementById("extractSummary").textContent = "";
+  document.getElementById("candArea").hidden = true;
+});
+
+document.getElementById("btnSelectHigh").addEventListener("click", () => {
+  document.querySelectorAll("#candHigh input[type='checkbox']").forEach((cb) => { cb.checked = true; });
+});
+
+document.getElementById("btnUnselectAll").addEventListener("click", () => {
+  document.querySelectorAll("#candArea input[type='checkbox']").forEach((cb) => { cb.checked = false; });
+});
+
+document.getElementById("btnSendChecked").addEventListener("click", () => {
+  const all = [...lastExtracted.high, ...lastExtracted.low];
+  const byId = new Map(all.map((x) => [String(x.id), x]));
+  const picked = [...document.querySelectorAll("#candArea input[type='checkbox']:checked")]
+    .map((cb) => byId.get(cb.dataset.candId))
+    .filter(Boolean);
+  if (!picked.length) return;
+  currentRows = picked.map((it) => ({
+    loc: it.loc,
+    claim: it.text + (it.calc && it.prevText && !detectExplicitCalcMismatch(it.text) ? "\n（前後文脈）" + it.prevText + " " + it.nextText : ""),
+    quote: "",
+    url: "",
+    status: "未確認",
+    fix: it.calc ? it.calc.note : ""
+  }));
+  renderRows();
+  document.getElementById("rows").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("btnAddRow").addEventListener("click", () => {
+  syncRowsFromDom();
+  currentRows.push({ loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" });
+  renderRows();
+});
+
+document.getElementById("btnResetRows").addEventListener("click", () => {
+  currentRows = [
+    { loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" },
+    { loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" },
+    { loc: "", claim: "", quote: "", url: "", status: "未確認", fix: "" }
+  ];
+  renderRows();
+});
+
+document.getElementById("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  syncRowsFromDom();
+  const out = document.getElementById("out");
+  const evaluated = [];
+  const parts = currentRows.map((row, i) => {
+    const res = judge(row.claim, row.quote, row.url);
+    if (!res) return "";
+    evaluated.push({ row, res });
+    const flagHtml = res.flags.map((fl) =>
+      `<div class="flag-row"><div class="mark ${fl.kind}">${escapeHtml(fl.mark)}</div><div class="note">${escapeHtml(fl.note)}</div></div>`
+    ).join("");
+    return `<div class="res-card"><div class="res-head">照合 ${i + 1}${row.loc ? "（" + escapeHtml(row.loc) + "）" : ""}｜状態：${escapeHtml(row.status)}</div>${flagHtml}</div>`;
+  }).filter(Boolean);
+
+  out.hidden = false;
+  out.innerHTML = parts.length ? parts.join("") : `<p class="note">1 件以上、台本か原文を入れてください。</p>`;
+
+  const memoSec = document.getElementById("memoSection");
+  if (evaluated.length) {
+    memoSec.hidden = false;
+    document.getElementById("memoOut").value = buildMemo(evaluated);
+  } else {
+    memoSec.hidden = true;
+  }
+});
+
+document.getElementById("btnCopyMemo").addEventListener("click", async () => {
+  const txt = document.getElementById("memoOut").value;
+  const st = document.getElementById("copyStatus");
+  try {
+    await navigator.clipboard.writeText(txt);
+    st.textContent = "コピーしました";
+  } catch {
+    document.getElementById("memoOut").select();
+    st.textContent = "自動コピー不可のため選択状態にしました（Ctrl+C でコピー）";
+  }
+});
+
+renderRows();
+</script>
+</body>
+</html>

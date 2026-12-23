@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORMEIA — AIの「できました」を、一次資料と再現コードで確かめ直す道具と実務</title>
+<meta name="description" content="日本語原稿のDOI・要旨照合、台本の公開前数字チェック、公開論文の独立再計算ラボ、AIへの仕事引き継ぎ手順など、ブラウザでそのまま使える公開ツールと実務メニュー。">
+<style>
+  :root {
+    --bg: #f6f3eb;
+    --surface: #fffdf8;
+    --surface-sub: #f0eadc;
+    --ink: #1f1c18;
+    --ink-soft: #4e473d;
+    --mute: #746a5c;
+    --rule: #ddd3bf;
+    --accent: #1d4e42;
+    --accent-hover: #143930;
+    --accent-tint: #e8f1ee;
+    --warn: #8c3b20;
+    --radius: 10px;
+    --maxw: 980px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent-hover); }
+
+  header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .nav-wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 1.05rem;
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    font-size: 0.9rem;
+  }
+  nav a { color: var(--ink-soft); text-decoration: none; }
+  nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  main {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 2.2rem 1.25rem 4rem;
+  }
+
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 2.1rem 2rem;
+    margin-bottom: 2.4rem;
+  }
+  .eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 0.6rem;
+  }
+  h1 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+    line-height: 1.38;
+    margin: 0 0 1rem;
+    letter-spacing: 0.02em;
+  }
+  .hero-lead {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    margin: 0 0 1.4rem;
+    max-width: 46rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.65rem 1.15rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    transition: background 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    color: #ffffff;
+  }
+  .btn-sub {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .btn-sub:hover {
+    background: var(--accent-tint);
+  }
+
+  section { margin-bottom: 2.8rem; }
+  h2 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    font-size: 1.35rem;
+    margin: 0 0 0.45rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .sec-lead {
+    margin: 0 0 1.25rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+  }
+  .tag {
+    font-size: 0.74rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--ink-soft);
+    border: 1px solid var(--rule);
+  }
+  .tag-free {
+    background: var(--accent-tint);
+    color: var(--accent);
+    border-color: #b7d3ca;
+    font-weight: 600;
+  }
+  .card h3 {
+    font-size: 1.05rem;
+    line-height: 1.45;
+    margin: 0 0 0.45rem;
+  }
+  .card p {
+    margin: 0;
+    font-size: 0.89rem;
+    color: var(--ink-soft);
+  }
+  .card-meta {
+    margin-top: 0.65rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--rule);
+    font-size: 0.8rem;
+    color: var(--mute);
+  }
+  .card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.9rem;
+    align-items: center;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .diff-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .diff-box {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 1rem 1.15rem;
+  }
+  .diff-box h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.98rem;
+  }
+  .diff-box p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.35rem;
+  }
+  .service-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+  .service-head h3 { margin: 0; font-size: 1.04rem; }
+  .price {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-tint);
+    padding: 0.15rem 0.55rem;
+    border-radius: 5px;
+  }
+  .service-card p {
+    margin: 0 0 0.7rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .service-card ul {
+    margin: 0 0 0.85rem;
+    padding-left: 1.2rem;
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+  }
+
+  .status-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.35rem;
+    font-size: 0.9rem;
+  }
+  .status-box h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.8rem;
+    margin: 0.9rem 0 1rem;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.75rem 0.9rem;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--mute); }
+  .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 0.15rem; }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.4rem;
+    font-size: 0.83rem;
+    color: var(--mute);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 1.45rem 1.2rem; }
+    main { padding: 1.4rem 0.95rem 3rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span>FORMEIA</span>
+    </a>
+    <nav aria-label="ページ内メニュー">
+      <a href="#tools">公開ツール</a>
+      <a href="#approach">作り方と違い</a>
+      <a href="#services">依頼できる仕事</a>
+      <a href="#status">実績と反応</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">創造機構 FORMEIA — 検証と自動化の公開工房</p>
+    <h1>AIの「できました」を、一次資料と生データと人の工程で確かめ直す。</h1>
+    <p class="hero-lead">
+      生成AIは速く整った文章やコードを出しますが、途中で切れた出典番号、すり替わった母集団、前処理の誤補完に気づかないまま「完了」と返します。FORMEIA は、実務と研究の中で実際に踏んだつまずきをそのまま再現・検証できる公開ツールと手順に落とし込み、誰でも試せる形で置いておくプロジェクトです。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#tools">公開中の5つの実物を使う</a>
+      <a class="btn btn-sub" href="#services">実務の相談・依頼を見る</a>
+    </div>
+  </section>
+
+  <section id="tools">
+    <h2>いまブラウザでそのまま使える実物（5件）</h2>
+    <p class="sec-lead">すべてログイン不要・無料で試せます。原稿チェック系ツールは、原稿本文を外部サーバーへ送らずブラウザ内で処理します。</p>
+
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">ブラウザ完結</span>
+            <span class="tag">日本語論文・レポート</span>
+          </div>
+          <h3>1. 日本語原稿の DOI・arXiv 照合（ja-doi-check）</h3>
+          <p>日本語原稿に含まれる DOI（Crossref・JaLC／CiNii・DataCite）と arXiv ID をローカル抽出し、送信先を確認した上で一括照合。英語圏ツールで 404 になりやすい日本の JaLC 論文も登録機関別に判定し、根拠リンク付きの差し戻し文面と CSV／Markdown を出力します。</p>
+          <p class="card-meta">限界：書誌の一致のみ確認。本文が主張を支えるかは原文リンクから人手で確認する設計です。</p>
+        </div>
+        <div class="card-links">
+          <a href="https://troroorosi.github.io/ja-doi-check/" target="_blank" rel="noopener">ツールを開く</a>
+          <a href="https://zenn.dev/formeia/articles/816dc7aa94b265" target="_blank" rel="noopener">Zenn実測記事</a>
+          <a href="https://github.com/TroroOrosi/ja-doi-check" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">ブラウザ完結</span>
+            <span class="tag">引用と要旨の突き合わせ</span>
+          </div>
+          <h3>2. 原稿の文と論文要旨を横に並べる（yoko）</h3>
+          <p>DOI の実在だけでは見抜けない「要旨が言っていない主張」を人が確かめるための道具です。DOI だけを送って Crossref／OpenAlex から取得した要旨の原文を自分の文の隣に表示し、本文確認の印と抜き書きを CSV に保存します。</p>
+          <p class="card-meta">見本4行で通信なしのまま操作を試せます。要旨が取れない DOI にも原文リンクを残します。</p>
+        </div>
+        <div class="card-links">
+          <a href="https://troroorosi.github.io/yoko/" target="_blank" rel="noopener">ツールを開く</a>
+          <a href="https://zenn.dev/formeia/articles/83857e58a4c1ac" target="_blank" rel="noopener">Zenn解説記事</a>
+          <a href="https://github.com/TroroOrosi/yoko" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">完全オフライン動作</span>
+            <span class="tag">YouTube台本・記事</span>
+          </div>
+          <h3>3. 公開前の数字・母集団照合（script-check）</h3>
+          <p>動画台本や字幕の全文から、数字・割合・年号・研究引用の候補を前後文脈つきで抽出し、自分で開いた原文と並べて照合します。出典URLの抜け、全視聴者⇔回答者のような母集団ズレ、明示的な計算差を止めて確認メモを出力します。</p>
+          <p class="card-meta">外部通信ゼロ。数字を含まない人名・歴史的事実のチェックは対象外と明記しています。</p>
+        </div>
+        <div class="card-links">
+          <a href="./script-check/">ツールを開く</a>
+          <a href="https://note.com/formeiaproject/n/n5424aad06cb7" target="_blank" rel="noopener">note記事（出典欠けの実測）</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">対話ラボ＋1コマンド再現</span>
+            <span class="tag">公開論文の独立再計算</span>
+          </div>
+          <h3>4. 公開論文の独立再計算と前提感度ラボ（Open Re-Audit Lab）</h3>
+          <p>Brout et al. (2022) Pantheon+SH0ES（1,701光曲線＋フル共分散行列）を著者コードを見ずに生データと仕様ファイル（spec.json）から独立再計算。AIがやりがちな前処理ミス3点（対角誤差のみ等）で 5.4σ のハッブルテンションが 2.4σ に消えて見える過程をブラウザで比較できます。</p>
+          <p class="card-meta">Python + numpy の1コマンドでクリーン環境から結果と HTML を再現可能。</p>
+        </div>
+        <div class="card-links">
+          <a href="https://troroorosi.github.io/open-reaudit-lab/" target="_blank" rel="noopener">ラボを開く</a>
+          <a href="https://github.com/TroroOrosi/open-reaudit-lab" target="_blank" rel="noopener">GitHub（再現コード）</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">追加導入不要</span>
+            <span class="tag">AI活用の手順・失敗検証</span>
+          </div>
+          <h3>5. AIに仕事を任せる手順と、目的を見失う9つの場面</h3>
+          <p>プラグインも専門書も無しで、普段使っている AI に「目的・形・環境・確かめ方」を先に確認させてから作業を任せる貼り付け枠と練習例（お知らせ・会計）。さらに AI が目的を見失う9つの型と35件の前後検証をそのまま公開しています。</p>
+          <p class="card-meta">自分の会話環境でコピペして追試できる形式です。</p>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/TroroOrosi/ai-work-handoff" target="_blank" rel="noopener">手順を開く</a>
+          <a href="https://github.com/TroroOrosi/ai-work-handoff/blob/main/examples/goal-drift.md" target="_blank" rel="noopener">9つの場面と35例</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="approach">
+    <h2>ほかの AI 発信・受託との違い</h2>
+    <p class="sec-lead">モデルそのものを作る会社でも、プロンプトの売り切りでもありません。実務で壊れた箇所を直し、同じ工程を再現できる道具に残すことを軸にしています。</p>
+    <div class="diff-list">
+      <div class="diff-box">
+        <h3>1. 動かない見本ではなく、今ここで触れる実物</h3>
+        <p>上の5つの道具はすべてソースコードと実測条件を公開しています。買う前に「どこまで機械で止められ、どこから人が見るべきか」をご自身のデータで確かめられます。</p>
+      </div>
+      <div class="diff-box">
+        <h3>2. AI 使用を隠さず、一次資料とテストで裏づける</h3>
+        <p>AI に下書きや抽出を任せても、出力をそのまま渡しません。別の AI による反証チェック、自動テスト、一次資料の原文照合を通して納品します。</p>
+      </div>
+      <div class="diff-box">
+        <h3>3. できないことと限界を先に書く</h3>
+        <p>「完全に自動で正確」とは言いません。誤判定しやすい条件、通信する項目、人手の確認が要る境界を画面と納品物に明記します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <h2>仕事としてご依頼いただける内容</h2>
+    <p class="sec-lead">上の公開ツールと同じ設計（Python・GAS・ブラウザ完結 HTML・一次資料照合）で、個別の業務に合わせた制作と検証を引き受けます。やり取り・決済はプラットフォーム内で完結します。</p>
+
+    <div class="grid">
+      <div class="service-card">
+        <div class="service-head">
+          <h3>YouTube台本・記事の数字と出典チェック</h3>
+          <span class="price">3,000字 2,000円 / 目安3日</span>
+        </div>
+        <p>収録・公開の前に、台本の中の数字・日付・条件を公式の一次資料と照合します。</p>
+        <ul>
+          <li>判定表（正しい／誤り／根拠が弱い／時期に注意）</li>
+          <li>根拠の原文抜き書きと参照 URL</li>
+          <li>誤りの箇所の話し言葉差し替え案（口調は維持）</li>
+        </ul>
+        <a class="btn btn-primary" href="https://coconala.com/services/4601208" target="_blank" rel="noopener">ココナラで詳細を見る・依頼する</a>
+      </div>
+
+      <div class="service-card">
+        <div class="service-head">
+          <h3>手作業の自動化・検証ツール制作（Python / GAS / HTML）</h3>
+          <span class="price">小口テスト 3,000円〜 / 要相談</span>
+        </div>
+        <p>スプレッドシートの転記・集計、CSV／PDF の整理、原稿やデータのチェック作業を、社内でそのまま動かせる小さなツールにします。</p>
+        <ul>
+          <li>サーバー不要のブラウザ単体 HTML または Python / GAS</li>
+          <li>テストデータでの動作確認と手順書つき</li>
+          <li>AI 活用の有無とデータ送信先を事前に合意</li>
+        </ul>
+        <a class="btn btn-sub" href="https://coconala.com/users/5383663" target="_blank" rel="noopener">ココナラのプロフィールから見積り相談</a>
+      </div>
+
+      <div class="service-card">
+        <div class="service-head">
+          <h3>公開データ・論文・集計結果の独立再計算と検証</h3>
+          <span class="price">規模に応じ見積り</span>
+        </div>
+        <p>公開データや社内集計の前提条件を仕様ファイルに分離し、1コマンドで再計算・条件比較できる検証スクリプトとレポートを作成します。</p>
+        <ul>
+          <li>前処理・除外条件・誤差計算の感度比較</li>
+          <li>クリーン環境での再現テスト一式</li>
+          <li>確認できなかった点と前提の明示</li>
+        </ul>
+        <a class="btn btn-sub" href="https://github.com/TroroOrosi/TroroOrosi.github.io/issues/new?title=%E7%9B%B8%E8%AB%87%EF%BC%9A&body=%E3%80%90%E5%AF%BE%E8%B1%A1%E3%83%BB%E3%82%84%E3%82%8A%E3%81%9F%E3%81%84%E3%81%93%E3%81%A8%E3%80%91%0A%0A%E3%80%90%E5%85%AC%E9%96%8B%E5%8F%AF%E5%90%A6%E3%81%AE%E6%B3%A8%E6%84%8F%E3%80%91%0A%E2%80%BB%E3%81%93%E3%81%AE%E6%AC%84%E3%81%AF%E5%85%AC%E9%96%8B%E3%81%95%E3%82%8C%E3%81%BE%E3%81%99%E3%80%82%E9%9D%9E%E5%85%AC%E9%96%8B%E6%83%85%E5%A0%B1%E3%81%AF%E6%9B%B8%E3%81%8B%E3%81%9A%E3%80%81%E3%82%B3%E3%82%B3%E3%83%8A%E3%83%A9%E3%81%AE%E8%A6%8B%E7%A9%8D%E3%82%8A%E7%9B%B8%E8%AB%87%E3%82%92%E3%81%94%E5%88%A9%E7%94%A8%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82" target="_blank" rel="noopener">公開フィードバック・要望を送る（GitHub）</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="status">
+    <h2>公開状況と、使ってくださった方の反応</h2>
+    <div class="status-box">
+      <h3>2026年12月24日 時点の正直な記録</h3>
+      <p>誇張や架空の実績は載せません。公開を始めたばかりの段階であり、使った方の声・誤判定の報告・最初の有償納品を積み上げている途中です。</p>
+      <div class="status-grid">
+        <div class="stat">
+          <div class="stat-label">公開済みの実物・記事</div>
+          <div class="stat-val">ツール5件 / Zenn 2本 / note 1本</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">有償納品・検収実績</div>
+          <div class="stat-val">0件（初受注に向け稼働中）</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">外部からの利用報告・Issue</div>
+          <div class="stat-val">0件（募集中）</div>
+        </div>
+      </div>
+      <p style="margin:0">
+        ツールを使ってみて「ここが誤判定になった」「この形式に対応してほしい」という点があれば、
+        <a href="https://github.com/TroroOrosi/TroroOrosi.github.io/issues/new?title=%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%BF%E3%81%9F%E6%84%9F%E6%83%B3%E3%83%BB%E6%94%B9%E5%96%84%E8%A6%81%E6%9C%9B&body=%E3%80%90%E4%BD%BF%E3%81%A3%E3%81%9F%E3%83%84%E3%83%BC%E3%83%AB%E3%80%91%0A%0A%E3%80%90%E8%89%AF%E3%81%8B%E3%81%A3%E3%81%9F%E7%82%B9%E3%83%BB%E8%A9%B0%E3%81%BE%E3%81%A3%E3%81%9F%E7%82%B9%E3%80%91%0A" target="_blank" rel="noopener">GitHub Issue（1分で送信）</a>
+        または Zenn・note のコメントでお知らせください。届いた反応と直した結果は、この欄に実測のまま追記します。
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 FORMEIA（創造機構 FORMEIA）</div>
+    <div class="footer-links">
+      <a href="https://github.com/TroroOrosi" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://zenn.dev/formeia" target="_blank" rel="noopener">Zenn</a>
+      <a href="https://note.com/formeiaproject" target="_blank" rel="noopener">note</a>
+      <a href="https://x.com/FORMEIA" target="_blank" rel="noopener">X (@FORMEIA)</a>
+      <a href="https://coconala.com/services/4601208" target="_blank" rel="noopener">ココナラ</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>
