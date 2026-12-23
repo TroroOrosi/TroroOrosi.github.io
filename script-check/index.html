@@ -135,7 +135,11 @@
     padding: 0 .4rem;
   }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 680px) {
+    .grid2 { grid-template-columns: 1fr; }
+    main { margin: 0; padding: 1.2rem 1rem 2.2rem; }
+    .flag-row { grid-template-columns: 1fr; }
+  }
   #out { margin-top: 1.2rem; }
   .res-card {
     border-top: 2px solid var(--rule);
