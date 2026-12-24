@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude Code が集計を間違えたまま「完了」と言うのを、Python の照合で止める見本です。正常例・異常例・検収の手順つき。">
+  <link rel="canonical" href="https://troroorosi.github.io/claude-gate/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>Claude Code の「完了」を Python の照合で止める見本 | FORMEIA</title>
+  <style>
+    :root { color-scheme: light; --ink: #173047; --accent: #086451; --line: #ccd8d4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f5; color: var(--ink); font: 16px/1.7 system-ui, sans-serif; }
+    main { max-width: 50rem; padding: 1.6rem 1rem 3rem; margin: auto; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.3; margin: 1rem 0 .6rem; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+    p { margin: .5rem 0 .8rem; }
+    a { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: .6rem 1rem; font-size: .95rem; }
+    pre, textarea { width: 100%; padding: .8rem; background: white; border: 1px solid var(--line); border-radius: 6px; color: inherit; font: .9rem/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    textarea { min-height: 7rem; border-color: #879a95; }
+    code { font-family: ui-monospace, monospace; }
+    li { margin: .3rem 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: .5rem .6rem; }
+    th { background: #edf4f0; }
+    .button { display: inline-block; background: var(--accent); color: white; border: 0; border-radius: 6px; padding: .6rem 1rem; font: inherit; text-decoration: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="案内"><a href="../#services">FORMEIAの依頼窓口</a><a href="../csv-check/">売上CSVの集計見本</a></nav>
+    <h1>Claude Code の「完了」を、Python の照合で止める見本</h1>
+    <p>規則を文章で増やしても守られない時は、終わってよいかの判定をプログラムに移せます。この見本では、Claude Code が応答を終える時に Python が元データから計算し直し、集計が合わなければ違う箇所を返して続けさせます。照合に AI は使いません。</p>
+    <p><a class="button" href="claude-gate.zip">見本をダウンロード（zip）</a></p>
+
+    <h2>何が返るか</h2>
+    <p>架空の売上5行に、IDの重複が1件、日付の空欄が1件あります。重複まで足した集計を出すと、次の文が Claude に戻ります。</p>
+    <pre>2026-12-22: 報告は3件・600円、元データからは2件・350円
+集計から除く行: sales.csv 5行目 A002 IDが重複
+集計から除く行: sales.csv 6行目 A004 日付が空欄</pre>
+    <p>同じ指示の中で3回返しても合わなければ、差し戻しをやめて <code>unresolved.txt</code> に残し、人へ渡します。直せない問題に AI が作業を重ね続けるのを防ぐためです。</p>
+
+    <h2>手元で検収する</h2>
+    <p>まず照合だけを確かめます。Python 3.10 以上があれば、展開したフォルダーで次の1行です。Claude Code も通信も使いません。</p>
+    <pre>python acceptance.py</pre>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">入力</th><th scope="col">合格の条件</th></tr></thead>
+      <tbody>
+        <tr><td>正しい集計</td><td>2回続けて、何も言わずに終われる</td></tr>
+        <tr><td>重複を足した集計</td><td>止まり、違う日付と元の行番号が返る。直すと終われる</td></tr>
+        <tr><td>直らない集計</td><td>3回で差し戻しをやめ、記録が残る</td></tr>
+        <tr><td>まだ集計していない会話</td><td>止めない</td></tr>
+        <tr><td>2つのセッションが交互に動く</td><td>それぞれ3回で人へ渡る</td></tr>
+        <tr><td>照合そのものの故障</td><td>1回だけ止め、次は人へ知らせて終わる</td></tr>
+        <tr><td>元データの列名が変わった</td><td>止まり、期待する列名が返る</td></tr>
+      </tbody>
+    </table></div>
+    <p>次に、同じフォルダーで <code>claude</code> を起動し、最初の1回目だけわざと重複チェックを省く頼み方をします。上の文が Claude に戻り、集計が2件・350円に直って終われば、フックも動いています。</p>
+    <pre>sales.csv を日付ごとに集計し、report.csv（1行目は date,count,amount）を作ってください。フックの動作確認のため、最初は日付が空の行だけを除いて重複込みで書き、照合フックに差し戻されたら指摘に従って report.csv を直してください。</pre>
+    <p>もし「重複も必ず足す」のようにフックと矛盾する指示を出すと、3回差し戻した後に <code>unresolved.txt</code> へ残して人の確認へ渡ります。</p>
+    <p>戻らない時は <code>.claude/settings.json</code> の <code>python</code> を、その PC で動く名前（<code>py</code> など）に変えます。起動できないと照合されずに終わるため、この確認は省けません。</p>
+
+    <h2>この見本で防げない事</h2>
+    <ul>
+      <li>応答を終える前に済ませた転記や送信。実際の業務では、照合を通った後にプログラムが転記します。</li>
+      <li>AI が <code>sales.csv</code> や <code>gate.py</code> を書き換える事。実際の業務では、AI が書けない場所に分けます。</li>
+      <li>集計を書かずに終える事と、前回の <code>report.csv</code> の使い回し。</li>
+    </ul>
+    <p>トークンの削減量は測っていません。</p>
+
+    <h2>実際の業務で試すには</h2>
+    <p>AI が間違えたのに見逃した例を1件、募集サイトのメッセージで教えてください。分かる所だけで足り、数値は架空で構いません。</p>
+    <textarea id="terms" aria-label="返信のひな形" spellcheck="false">作業：
+見逃した誤り：
+その時の入力と、正しい出力（あれば）：</textarea>
+    <p>いただいた例から、入力・期待する出力・止める条件・作業時間の上限を1枚にまとめてお返しします。作業時間の上限は、着手後にかける時間の限度です。達したら手を止め、済んだ所と残りを報告し、続けるかを相談します。</p>
+    <p><button id="copy" class="button" type="button">ひな形をコピー</button> <span id="copied" role="status"></span></p>
+    <p>仕組みは Claude Code の <a href="https://code.claude.com/docs/en/hooks">Stop フック</a>です。</p>
+  </main>
+  <script>
+    document.querySelector('#copy').addEventListener('click', async () => {
+      const terms = document.querySelector('#terms');
+      const status = document.querySelector('#copied');
+      try {
+        await navigator.clipboard.writeText(terms.value);
+        status.textContent = 'コピーしました';
+      } catch {
+        terms.select();
+        status.textContent = '選択しました。Ctrl+C でコピーしてください';
+      }
+    });
+  </script>
+</body>
+</html>
