@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="売上CSVを日別に集計し、件数・合計・重複・空欄を確かめる無料の見本です。登録不要で、入力はブラウザー内で処理します。">
+  <link rel="canonical" href="https://troroorosi.github.io/csv-check/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>売上CSVの日別集計と重複チェック | FORMEIA</title>
+  <style>
+    :root { color-scheme: light; --ink: #173047; --accent: #086451; --line: #ccd8d4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f5; color: var(--ink); font: 16px/1.65 system-ui, sans-serif; }
+    main { max-width: 58rem; padding: 1.6rem 1rem 3rem; margin: auto; }
+    h1 { font-size: clamp(1.75rem, 5vw, 2.8rem); line-height: 1.22; margin: 1.1rem 0 .55rem; }
+    h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+    p { margin: .45rem 0 .8rem; }
+    a { color: var(--accent); }
+    section { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+    textarea { width: 100%; min-height: 10rem; padding: .7rem; color: inherit; background: #f8faf9; border: 1px solid #879a95; border-radius: 6px; font: .95rem/1.5 ui-monospace, monospace; }
+    button { background: var(--accent); color: white; border: 1px solid var(--accent); border-radius: 6px; padding: .55rem .9rem; font: inherit; cursor: pointer; }
+    button.secondary { background: white; color: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .55rem; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+    .results[hidden] { display: none; }
+    .results section { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .38rem .45rem; overflow-wrap: anywhere; }
+    th { background: #edf4f0; }
+    #status { font-weight: 650; }
+    #status.error { color: #a12929; }
+  </style>
+  <script defer src="check.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="案内"><a href="../#services">FORMEIAの依頼窓口</a></nav>
+    <h1>売上CSVの日別集計と重複チェック</h1>
+    <p>集計する前に、重複や入力漏れが合計に入っていないかを確かめられます。下の架空データをそのまま試せます。</p>
+    <section>
+      <h2><label for="csv">売上CSV</label></h2>
+      <p id="format">列は <code>id,date,amount</code>。日付は YYYY-MM-DD、金額は円の整数。先に現れた有効なIDを採用し、同じIDの残りは別表に出します。入力はブラウザー内で処理します。</p>
+      <textarea id="csv" aria-describedby="format" maxlength="200000" spellcheck="false">id,date,amount
+A001,2026-12-22,100
+A002,2026-12-22,250
+A003,2026-12-23,200
+A002,2026-12-22,250
+A004,,300</textarea>
+      <div class="actions">
+        <button id="run" type="button">集計する</button>
+        <button id="reset" class="secondary" type="button">架空データに戻す</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+    <div id="results" class="results" hidden>
+      <section>
+        <h2>日別集計</h2>
+        <div class="table-wrap"><table aria-label="日別集計"><thead><tr><th scope="col">日付</th><th scope="col">件数</th><th scope="col">合計</th></tr></thead><tbody id="totals"></tbody></table></div>
+      </section>
+      <section>
+        <h2>集計から外した行</h2>
+        <div class="table-wrap"><table aria-label="集計から外した行"><thead><tr><th scope="col">元の行</th><th scope="col">ID</th><th scope="col">理由</th></tr></thead><tbody id="excluded"></tbody></table></div>
+      </section>
+    </div>
+    <section>
+      <h2>集計や転記を一つ、自動化したいとき</h2>
+      <p>検収の例として、架空データでは12月22日が2件・350円、12月23日が1件・200円で、重複と日付の空欄が各1件出れば合格です。</p>
+      <p>ご相談には、いま使っている表の列名、欲しい出力の見本、重複や空欄をどう扱うかを添えてください。データは架空の値で構いません。</p>
+      <a href="https://coconala.com/services/4611427">ココナラで自動化を相談する（3,000円から）</a>
+    </section>
+  </main>
+</body>
+</html>
