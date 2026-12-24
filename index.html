@@ -609,8 +609,8 @@
             <span class="tag">Python AST テスト監査</span>
           </div>
           <h3>6. AIエージェントPRのテスト弱体化実測と監査CLI（test-weakening-audit）</h3>
-          <p>実在の公開 Python OSS リポジトリ 80 PR（マージ済み AI vs 同一リポジトリ人間 PR 30組＝60本＋クローズ済み未マージ AI PR 20本＋初回コミット 50本）を完全ファイル AST＋tokenize で比較。単純 diff 正規表現の誤警告率 47.4 / 100 を AST 高深刻度で 9.0 / 100（81% 減）へ抑え、1 コマンドで手元差分や任意 PR を監査・再集計できます。</p>
-          <p class="card-meta">全高深刻度 9 本を実パッチ精査済み（7 本は正当変更、2 本は要確認、悪意ある弱体化は 0 本）。Python 3.10+ 標準ライブラリのみで動作（21 検査 PASS）。</p>
+          <p>公開 Python OSS の 80 PR を対象に、既存テストの変更を 3 方式で比較しました。パッチを確認した 18 PR のうち、既存テストの弱体化がないと判定した 15 件への誤警告は、一律警告 15/15、単純な正規表現 5/15、AST の高深刻度判定 1/15 でした。3 件は判定保留です。</p>
+          <p class="card-meta">80 件全体の誤警告率と見逃し件数は未確定です。Python 3.10 以降の標準ライブラリだけで動く CLI で、手元の差分や公開 PR を確認し、調査データを再集計できます。</p>
         </div>
         <div class="card-links">
           <a href="https://troroorosi.github.io/test-weakening-audit/" target="_blank" rel="noopener">事例ビューアを開く</a>
