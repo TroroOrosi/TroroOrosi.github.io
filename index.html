@@ -505,17 +505,21 @@
           <span class="router-role">Python開発者・AI PRレビュアー</span>
           <span class="router-go">6. AI PRテスト弱体化実測とAST監査 →</span>
         </a>
+        <a class="router-item" href="https://troroorosi.github.io/tool-pick-observatory/#own">
+          <span class="router-role">MCPサーバー・Agent Skillの作者</span>
+          <span class="router-go">7. MCPツール説明文の変更前後を比べる →</span>
+        </a>
       </div>
     </div>
 
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#tools">6つの公開実物の詳細を見る</a>
+      <a class="btn btn-primary" href="#tools">公開ツールの詳細を見る</a>
       <a class="btn btn-sub" href="#services">実務の相談・依頼を見る</a>
     </div>
   </section>
 
   <section id="tools">
-    <h2>いまブラウザでそのまま使える実物（6件）</h2>
+    <h2>いまブラウザでそのまま使える実物</h2>
     <p class="sec-lead">すべてソースコードを公開しています。原稿チェック系の 3 ツールは、原稿本文を外部サーバーへ送らずブラウザ内で処理します。</p>
 
     <div class="grid">
@@ -615,6 +619,23 @@
         <div class="card-links">
           <a href="https://troroorosi.github.io/test-weakening-audit/" target="_blank" rel="noopener">事例ビューアを開く</a>
           <a href="https://github.com/TroroOrosi/test-weakening-audit" target="_blank" rel="noopener">GitHub（CLI・データ・レポート）</a>
+        </div>
+      </article>
+
+      <article class="card" id="works-tool-pick">
+        <div>
+          <div class="tag-row">
+            <span class="tag tag-free">ブラウザ完結・依存ゼロCLI</span>
+            <span class="tag">MCPツール検索</span>
+          </div>
+          <h3>7. MCPツール説明文の回帰検査（Tool Pick Observatory）</h3>
+          <p>変更前後の <code>tools/list</code> と依頼文を入れると、説明文を直した後で上位5件から落ちた依頼を確認できます。公式GitHub MCPの158ツールでは、説明文4件のリライトで、初見192件中6件がBM25の上位5件から落ちました。</p>
+          <p class="card-meta">「例を入れる」で、説明文を改善したツールが上がり、隣のツールが圏外へ落ちる動きを試せます。</p>
+        </div>
+        <div class="card-links">
+          <a href="https://troroorosi.github.io/tool-pick-observatory/#own">説明文の回帰検査を試す</a>
+          <a href="https://troroorosi.github.io/tool-pick-observatory/">実測と全ログを見る</a>
+          <a href="https://github.com/TroroOrosi/tool-pick-observatory">GitHub（CLI・データ）</a>
         </div>
       </article>
     </div>
