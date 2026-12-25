@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="勤怠カードの画像を読み、ブラウザーの勤怠画面へ自動で入れる見本。読み取りに迷う物は入れずに、理由つきで人へ回します。">
+  <link rel="canonical" href="https://troroorosi.github.io/kintai-rpa/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>勤怠カードの画像を読み、画面へ自動で入れる見本 | FORMEIA</title>
+  <style>
+    :root { color-scheme: light; --ink: #173047; --accent: #086451; --line: #ccd8d4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f5; color: var(--ink); font: 16px/1.7 system-ui, sans-serif; }
+    main { max-width: 50rem; padding: 1.6rem 1rem 3rem; margin: auto; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.3; margin: 1rem 0 .6rem; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+    p { margin: .5rem 0 .8rem; }
+    a { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: .6rem 1rem; font-size: .95rem; }
+    pre, textarea { width: 100%; padding: .8rem; background: white; border: 1px solid var(--line); border-radius: 6px; color: inherit; font: .9rem/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    textarea { min-height: 7rem; border-color: #879a95; }
+    code { font-family: ui-monospace, monospace; }
+    li { margin: .3rem 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: .5rem .6rem; }
+    th { background: #edf4f0; }
+    .button { display: inline-block; background: var(--accent); color: white; border: 0; border-radius: 6px; padding: .6rem 1rem; font: inherit; text-decoration: none; cursor: pointer; }
+    img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="案内"><a href="../#services">FORMEIAの依頼窓口</a><a href="../csv-check/">売上CSVの集計見本</a></nav>
+    <h1>勤怠カードの画像を読み、画面へ自動で入れる見本</h1>
+    <p>カード8枚のうち、判定を通った5枚だけを勤怠画面へ入れます。迷う3枚は入れずに、理由をつけて人へ回します。カードも画面も架空の物です。</p>
+    <p><img src="run.gif" width="1000" height="560" alt="左のカード画像を読み取り、右の勤怠画面へ1件ずつ入力していく様子。かすれたカードは入力せず人へ回す。"></p>
+    <p><a class="button" href="kintai-rpa.zip">ソースコード一式（zip）</a></p>
+
+    <h2>間違った時刻を入れないために</h2>
+    <ul>
+      <li>同じ欄を、大きさを変えて2回読み、答えが違えば入れない</li>
+      <li>退勤が出勤より前、打刻なし、無い日付も入れない</li>
+      <li>入力した後に画面を開き直し、残った値をカードの読み取り結果と照合する</li>
+      <li>もう一度動かしても二重に入れない。画面に違う値があれば、上書きせずに人へ回す</li>
+    </ul>
+
+    <h2>どのくらい防げるか</h2>
+    <p>傾き・ぼけ・雑音・薄い印字をわざと加えた架空カード400枚で測りました。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">読み方</th><th scope="col">正しく入る</th><th scope="col">人へ回る</th><th scope="col">間違いか空欄のまま入る</th></tr></thead>
+      <tbody>
+        <tr><td>1回読んで、そのまま入れる</td><td>209枚</td><td>0枚</td><td>191枚</td></tr>
+        <tr><td>この見本</td><td>183枚</td><td>216枚</td><td>1枚</td></tr>
+      </tbody>
+    </table></div>
+    <p>ひどく荒れた画像なので、半分以上が人へ回っています。きれいな画像なら減ります。間違いは0にはなりません（別の300枚で試した時は、斜線の入った「0」を「8」と読んだ物が1枚通りました）。実際の画像で同じ表を作り、任せる範囲を決めるのが最初の作業です。</p>
+
+    <h2>手元で検収する</h2>
+    <p>Windows、Python 3.10 以上、無料の文字認識ソフト Tesseract で動きます。入れ方は zip の README にあります。</p>
+    <pre>python acceptance.py</pre>
+    <pre>合格 1回目に5件入り、画面との食い違いが0
+合格 2回目は1件も入れない（二重登録なし）
+合格 画面に残った5件が、カードの値と全部同じ
+合格 迷う3枚は入れずに、理由つきで残す</pre>
+
+    <h2>対応しない事</h2>
+    <p>手書きの文字は、まだ試していません。ログインの画像認証（CAPTCHA）を読んで通す使い方には対応しません。</p>
+  </main>
+</body>
+</html>
