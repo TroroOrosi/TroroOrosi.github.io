@@ -293,7 +293,9 @@ const LONG_DEMO_SCRIPT = [
 ].join("\n");
 
 const RESEARCH_RE = /(?:大学|研究|実験|論文|教授|博士|調査|データ|統計|報告|発表|学会|機関|公式|ヘルプ|省庁|白書|ガイドライン|研究チーム|調査チーム|分析|文献|心理学|脳科学|科学)/;
-const NUMBER_CLAIM_RE = /(?:[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|万円|億円|円|万人|億人|人|名|件|回|時間|分|秒|日|週間|か月|ヶ月|年|歳|世紀|ドル|\$)|[0-9０-９]+月[0-9０-９]+日)/;
+const NUMBER_CLAIM_RE = /(?:[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|円|人|名|件|回|時間|分|秒|日|週間|か月|ヶ月|年|歳|世紀|ドル|\$)|[0-9０-９]+月[0-9０-９]+日)/;
+const LARGE_NUMBER_RE = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?\s*[万億兆]/;
+const LARGE_NUMBER_SCALE = { 万: 10000, 億: 100000000, 兆: 1000000000000 };
 const KANJI_RATE_RE = /[一二三四五六七八九十]+割/;
 const CONDITION_RE = /(?:登録者|再生時間|視聴回数|収益|手数料|料金|報酬|条件|資格|審査|受け取れ|もらえ)/;
 const LOW_PRIORITY_RE =/(?:三日坊主|3日坊主|1日24時間|99[%％]の人|100[%％](?:です|だ|の|自分)|腕立て|スクワット|ジョギング|毎日[0-9０-９]+(?:回|分)|週に?[0-9０-９、〜～-]+回|[0-9０-９]+時(?:[0-9０-９]+分)?に?(?:アップ|投稿|配信|放送)|[0-9０-９]+人でも多く|[0-9０-９]+つ目|第[0-9０-９]+章|まず[0-9０-９]+回|10個のうち)/;
@@ -423,7 +425,8 @@ function extractCandidates(rawText) {
   units.forEach((u, idx) => {
     const text = u.text;
     const hasResearch = RESEARCH_RE.test(text);
-    const hasNumber = NUMBER_CLAIM_RE.test(text) || KANJI_RATE_RE.test(text);
+    const hasLargeNumber = LARGE_NUMBER_RE.test(text);
+    const hasNumber = hasLargeNumber || NUMBER_CLAIM_RE.test(text) || KANJI_RATE_RE.test(text);
     if (!hasResearch && !hasNumber) return;
 
     const prevText = idx > 0 ? units[idx - 1].text : "";
@@ -444,11 +447,11 @@ function extractCandidates(rawText) {
       calc
     };
 
-    const isLowOnly = !hasResearch && !calc && LOW_PRIORITY_RE.test(text);
     // 単純な「1つ目」「3つ」等の序数・個数だけの文も低優先へ（研究語・%・割・倍・万・億・年号・金額が無い場合）
-    const hasStrongNum = /[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|万円|億円|万人|億人|件|世紀|ドル|\$)|(?:19|20)\d{2}\s*年|[0-9０-９]+月[0-9０-９]+日|[一二三四五六七八九十]+割/.test(text);
+    const hasStrongNum = hasLargeNumber || /[0-9０-９]+(?:\.[0-9０-９]+)?\s*(?:%|％|割|倍|件|世紀|ドル|\$)|(?:19|20)\d{2}\s*年|[0-9０-９]+月[0-9０-９]+日|[一二三四五六七八九十]+割/.test(text);
     // 「登録者500人で広告収益」のように、数字が参加・収益・料金の条件になっている文は優先へ
     const isCondition = hasNumber && CONDITION_RE.test(text);
+    const isLowOnly = !hasResearch && !calc && !hasLargeNumber && !isCondition && LOW_PRIORITY_RE.test(text);
     if (isLowOnly || (!hasResearch && !calc && !hasStrongNum && !isCondition &&!/(?:約|平均|以上|以下|超え|未満)/.test(text))) {
       low.push(item);
     } else {
@@ -473,13 +476,14 @@ function parseNumericTokens(s) {
     out.push({ raw: m[1] + "割", val: v * 10, kind: "percent", approxFromWari: true });
   }
   // 通常数値（割の直前の数字は重複除外）
-  for (const m of t.matchAll(/(\d+(?:\.\d+)?)(%?)/g)) {
+  for (const m of t.matchAll(/(\d+(?:\.\d+)?)(\s*[万億兆]|%)?/g)) {
     const endPos = m.index + m[0].length;
     if (t.slice(endPos).startsWith("割")) continue;
-    const isPct = m[2] === "%";
+    const suffix = (m[2] || "").trim();
+    const isPct = suffix === "%";
     out.push({
-      raw: m[1] + (isPct ? "%" : ""),
-      val: parseFloat(m[1]),
+      raw: m[1] + suffix,
+      val: parseFloat(m[1]) * (LARGE_NUMBER_SCALE[suffix] || 1),
       kind: isPct ? "percent" : "num",
       approxFromWari: false
     });
@@ -490,7 +494,7 @@ function parseNumericTokens(s) {
 function units(s) {
   const t = norm(s).replace(/ヶ月/g, "か月").replace(/,/g, "");
   const found = new Set();
-  for (const m of t.matchAll(/(?:\d+(?:\.\d+)?|[一二三四五六七八九十]+)(時間|分間|分|回|人|名|日間|日|か月|週間|週|年間|年|%|割|倍|万円|億円|円|件)/g)) {
+  for (const m of t.matchAll(/(?:\d+(?:\.\d+)?|[一二三四五六七八九十]+)[万億兆]?(時間|分間|分|回|人|名|日間|日|か月|週間|週|年間|年|%|割|倍|円|件)/g)) {
     let u = m[1].replace(/間$/, "");
     if (u === "割") u = "%";
     found.add(u);
