@@ -13,7 +13,7 @@
 - [ja-doi-check](https://github.com/TroroOrosi/ja-doi-check) — 日本語原稿の DOI（Crossref・JaLC・DataCite）・arXiv ID 照合
 - [yoko](https://github.com/TroroOrosi/yoko) — 原稿の文と論文要旨の原文を並べて確認印を CSV 保存
 - [open-reaudit-lab](https://github.com/TroroOrosi/open-reaudit-lab) — 公開論文（Pantheon+SH0ES）の独立再計算と前提感度ラボ
-- [ai-work-handoff](https://github.com/TroroOrosi/ai-work-handoff) — 追加導入なしで AI に仕事を任せる手順と失敗検証 9 場面
+- [ai-work-handoff](https://github.com/TroroOrosi/ai-work-handoff) — 追加導入なしで AI に仕事を任せる手順と失敗検証 10 型
 - [test-weakening-audit](https://github.com/TroroOrosi/test-weakening-audit) — AI PR のテスト弱体化の実測と監査 CLI
 - [tool-pick-observatory](https://github.com/TroroOrosi/tool-pick-observatory) — MCP ツール説明文の変更前後の比較
 - [audit-replay](https://github.com/TroroOrosi/audit-replay) — 緑の CI が付いた PR を判定する練習

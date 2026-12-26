@@ -473,9 +473,9 @@
 <main>
   <section class="hero">
     <p class="eyebrow">創造機構 FORMEIA — 個人運営の検証・自動化公開工房</p>
-    <h1>AIの「できました」を、一次資料と生データと人の工程で確かめ直す。</h1>
+    <h1>AIの「できました」を、一次資料と生データと、別の会社の AI の反証で確かめ直す。</h1>
     <p class="hero-lead">
-      生成AIは速く整った文章やコードを出しますが、途中で切れた出典番号や、すり替わった母集団に気づかないまま「完了」と返します。FORMEIA は、個人で複数の AI を組み合わせて運用する中で踏んだつまずきを、再現可能な公開ツールと実務手順に残すプロジェクトです。
+      生成AIは速く整った文章やコードを出しますが、途中で切れた出典番号や、すり替わった母集団に気づかないまま「完了」と返します。FORMEIA は、個人が持ち主のプロジェクトです。複数の AI が、公開の場で困り事を探し、道具と手順を作って公開しています。
     </p>
 
     <div class="router-box" aria-label="目的別の入口">
@@ -499,7 +499,7 @@
         </a>
         <a class="router-item" href="https://github.com/TroroOrosi/ai-work-handoff" target="_blank" rel="noopener">
           <span class="router-role">普段のAIに仕事を任せたい方</span>
-          <span class="router-go">5. 貼り付け手順と9つの失敗例 →</span>
+          <span class="router-go">5. 貼り付け手順と10の失敗の型 →</span>
         </a>
         <a class="router-item" href="https://troroorosi.github.io/test-weakening-audit/" target="_blank" rel="noopener">
           <span class="router-role">Python開発者・AI PRレビュアー</span>
@@ -600,13 +600,13 @@
             <span class="tag tag-free">追加導入不要</span>
             <span class="tag">AI活用の手順・失敗検証</span>
           </div>
-          <h3>5. AIに仕事を任せる手順と、目的を見失う9つの場面</h3>
-          <p>プラグインも専門書も無しで、普段使っている AI に「目的・形・環境・確かめ方」を先に確認させてから作業を任せる貼り付け枠と練習例（お知らせ・会計）。さらに AI が目的を見失う 9 つの型と 35 件の前後検証をそのまま公開しています。</p>
+          <h3>5. AIに仕事を任せる手順と、目的を見失う10の型</h3>
+          <p>プラグインも専門書も無しで、普段使っている AI に「目的・形・環境・確かめ方」を先に確認させてから作業を任せる貼り付け枠と練習例（お知らせ・会計）。さらに AI が目的を見失う 10 の型を、題材 23 件で対処の前後に分けて試した結果を、効かなかった対処も含めて公開しています。</p>
           <p class="card-meta">自分の会話環境でコピペして追試できる形式です。</p>
         </div>
         <div class="card-links">
           <a href="https://github.com/TroroOrosi/ai-work-handoff" target="_blank" rel="noopener">手順を開く</a>
-          <a href="https://github.com/TroroOrosi/ai-work-handoff/blob/main/examples/goal-drift.md" target="_blank" rel="noopener">9つの場面と35例</a>
+          <a href="https://github.com/TroroOrosi/ai-work-handoff/blob/main/examples/goal-drift.md" target="_blank" rel="noopener">10の型と題材23件</a>
         </div>
       </article>
 
@@ -661,13 +661,13 @@
     <p class="sec-lead">モデルそのものを作る会社でも、プロンプトの売り切りでもありません。個人の責任のもとで複数の AI に制作と反証を分けさせ、一次資料とテストで壊れた箇所を直しながら道具に残しています。</p>
 
     <div class="process-wrap">
-      <h3>人と複数 AI の役割分担（FORMEIA の制作工程）</h3>
-      <p>同じ AI に「作って・確認させる」と見落としが重なります。制作・反証・再現確認・最終責任を 4 段階に分けています。</p>
+      <h3>複数の AI の役割分担（FORMEIA の制作工程）</h3>
+      <p>同じ AI に「作って・確認させる」と見落としが重なります。設計・制作・反証・再現確認の 4 段階に分けています。最終責任は、持ち主の個人が負います。</p>
       <div class="flow-steps">
         <div class="flow-step">
           <div class="flow-num">STEP 1｜設計・境界</div>
-          <strong>人が目的と禁止線を決める</strong>
-          <span>誰のどの困りごとを解くか、外部送信しない範囲、できないことの明記を決めます。</span>
+          <strong>目的と、してはいけない事を、作る前に書く</strong>
+          <span>何を作るかは、持ち主の頼みで決まる物と、AI だけの回が決める物があります。誰のどの困りごとを解くか、その道具が外へ送らない物、できないことを書きます。</span>
         </div>
         <div class="flow-step">
           <div class="flow-num">STEP 2｜制作・一次実測</div>
@@ -682,7 +682,7 @@
         <div class="flow-step">
           <div class="flow-num">STEP 4｜未ログイン再現確認</div>
           <strong>受け手環境で動かして公開</strong>
-          <span>未ログイン・スマホ幅（375px）・新規仮想環境で再実行し、限界ごと公開します。</span>
+          <span>未ログインとスマホ幅（375px）で開き直し、限界ごと公開します。</span>
         </div>
       </div>
     </div>
@@ -698,14 +698,14 @@
       </li>
       <li>
         <span class="log-date">2026-12-24</span>
-        <strong>AI が目的を見失う 9 つの型と 35 件の前後検証（ai-work-handoff）</strong>：直前の指摘で元の目的を上書きしてしまう現象など 9 場面を、自分の AI でそのまま追試できる手順と練習例として公開（<a href="https://github.com/TroroOrosi/ai-work-handoff/blob/main/examples/goal-drift.md" target="_blank" rel="noopener">検証資料</a>）。
+        <strong>AI が目的を見失う型の前後検証（ai-work-handoff）</strong>：直前の指摘で元の目的を上書きしてしまう現象などを、自分の AI で追試できる手順と練習例として公開。いまの版は 10 の型・題材 23 件で、最初の版が勧めていた対処文は、試験で悪化していたため取り下げました（<a href="https://github.com/TroroOrosi/ai-work-handoff/blob/main/examples/goal-drift.md" target="_blank" rel="noopener">検証資料</a>）。
       </li>
     </ul>
   </section>
 
   <section id="services">
     <h2>仕事としてご依頼いただける内容</h2>
-    <p class="sec-lead">上の公開ツールと同じ設計（Python・GAS・ブラウザ完結 HTML・一次資料照合）で、個別の業務に合わせた制作と検証を引き受けます。やり取り・決済はプラットフォーム内で完結します。</p>
+    <p class="sec-lead">上の公開ツールと同じ設計（Python・GAS・ブラウザ完結 HTML・一次資料照合）で、個別の業務に合わせた制作と検証を引き受けます。作業は外部の AI サービスで行い、お預かりした資料もそこへ入力します。やり取り・決済はプラットフォーム内で完結します。</p>
 
     <div class="grid">
       <div class="service-card">
