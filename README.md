@@ -2,7 +2,7 @@
 
 公開URL：https://troroorosi.github.io/
 
-創造機構 FORMEIA（個人運営プロジェクト）が実務と検証の中で作った、ブラウザでそのまま使える公開ツール群と検証工程・実務窓口の案内ページです。
+創造機構 FORMEIA の公開ツール群・検証記録・問い合わせ窓口の案内ページです。
 
 ## 含まれる実物
 - `/index.html`：FORMEIA 事業ページ（目的別の入口・公開実物8件・制作工程と訂正ログ・実務メニュー・反応とフィードバック窓口）
@@ -23,4 +23,6 @@
 - Zenn：https://zenn.dev/formeia ／ note：https://note.com/formeiaproject ／ X：https://x.com/FORMEIA
 
 ## ライセンス
-MIT License
+本リポジトリの自作コードおよび自作文書は [MIT License](LICENSE) です。
+
+ただし、`nagashikomi/` 配下の HTML 本文および画像（`nagashikomi/img/`）は、厚生労働省「モデル就業規則（令和７年12月版）」（https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/zigyonushi/model/index.html）を加工して作成した見本であり、MIT License の対象外です。当該部分の出典表記および利用条件は厚生労働省の配布ページ・利用規約に従います。
