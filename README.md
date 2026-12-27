@@ -1,28 +1,25 @@
-# FORMEIA 公開ツール・事業ページ（TroroOrosi.github.io）
+# FORMEIA の公開検証記録
 
-公開URL：https://troroorosi.github.io/
+https://troroorosi.github.io/ （日本語）　https://troroorosi.github.io/en/ （English）
 
-創造機構 FORMEIA の公開ツール群・検証記録・問い合わせ窓口の案内ページです。
+原稿の数字、移したデータの件数、AIが書いたコードが合っているかを確かめる活動のページです。直しにつながった例を2件、ページの上で動かして確かめられます。
 
-## 含まれる実物
-- `/index.html`：FORMEIA 事業ページ（目的別の入口・公開実物8件・制作工程と訂正ログ・実務メニュー・反応とフィードバック窓口）
-- `/script-check/index.html`：動画台本・記事の「公開前の数字照合」ツール（完全オフライン動作・外部送信ゼロ）
-- `/ogp.png`・`/favicon.svg`・`/robots.txt`・`/sitemap.xml`：共有カード・検索クローラ向け定義
+- `index.html`、`en/index.html`：直しにつながった例、書き直した集計を外の人が試した記録、道具、報告の頼み方、こちらの間違い
+- `assets/errata.js`：動かして確かめる部分。外へは何も送りません。「いまの様子をGitHubで調べる」を押した時だけ `api.github.com` を読みます。
+- `src/`：2つのページを作る元。文は `text_ja.py` と `text_en.py`、作るのは `python src/build.py`
+- `csv-check/`、`kintai-rpa/`、`nagashikomi/`、`epub-sample/`、`claude-gate/`、`script-check/`：見本と道具
 
-## 関連リポジトリ
-- [ja-doi-check](https://github.com/TroroOrosi/ja-doi-check) — 日本語原稿の DOI（Crossref・JaLC・DataCite）・arXiv ID 照合
-- [yoko](https://github.com/TroroOrosi/yoko) — 原稿の文と論文要旨の原文を並べて確認印を CSV 保存
-- [open-reaudit-lab](https://github.com/TroroOrosi/open-reaudit-lab) — 公開論文（Pantheon+SH0ES）の独立再計算と前提感度ラボ
-- [ai-work-handoff](https://github.com/TroroOrosi/ai-work-handoff) — 追加導入なしで AI に仕事を任せる手順と失敗検証 10 型
-- [test-weakening-audit](https://github.com/TroroOrosi/test-weakening-audit) — AI PR のテスト弱体化の実測と監査 CLI
-- [tool-pick-observatory](https://github.com/TroroOrosi/tool-pick-observatory) — MCP ツール説明文の変更前後の比較
-- [audit-replay](https://github.com/TroroOrosi/audit-replay) — 緑の CI が付いた PR を判定する練習
+## 改訂記録
 
-## 感想・誤判定の報告
-- [GitHub Issue（定型下書き）](https://github.com/TroroOrosi/TroroOrosi.github.io/issues/new)
-- Zenn：https://zenn.dev/formeia ／ note：https://note.com/formeiaproject ／ X：https://x.com/FORMEIA
+- 2026-12-27：前の版にあった「人の工程で確かめ直す」等の事実と異なる記述、および GitHub Pages 上の価格表・受託先直リンクを撤去し、検証記録・無料ツール・過程リンク中心の構成へ改訂しました。
+
+## 間違いを見つけたら
+
+[Issue](https://github.com/TroroOrosi/TroroOrosi.github.io/issues/new) に書いてください。誰でも読める場所なので、名前や資料は書かないでください。
 
 ## ライセンス
-本リポジトリの自作コードおよび自作文書は [MIT License](LICENSE) です。
 
-ただし、`nagashikomi/` 配下の HTML 本文および画像（`nagashikomi/img/`）は、厚生労働省「モデル就業規則（令和７年12月版）」（https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/zigyonushi/model/index.html）を加工して作成した見本であり、MIT License の対象外です。当該部分の出典表記および利用条件は厚生労働省の配布ページ・利用規約に従います。
+自作のコードと文書は [MIT License](LICENSE) です。次の物は対象外です。
+
+- `assets/fonts/`：[BIZ UDP明朝](https://github.com/googlefonts/morisawa-biz-ud-mincho) と [BIZ UDPゴシック](https://github.com/googlefonts/morisawa-biz-ud-gothic) から、ページで使う字だけを取り出した物。SIL Open Font License 1.1（`assets/fonts/OFL-*.txt`）
+- `nagashikomi/` の本文と画像：厚生労働省「モデル就業規則（令和７年12月版）」（https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/zigyonushi/model/index.html）を加工して作成した見本です。出典と利用条件は厚生労働省の配布ページに従います。

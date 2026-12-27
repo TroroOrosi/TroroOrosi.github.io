@@ -1,27 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://troroorosi.github.io/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://troroorosi.github.io/script-check/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://troroorosi.github.io/csv-check/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://troroorosi.github.io/claude-gate/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://troroorosi.github.io/epub-sample/</loc>
-    <lastmod>2026-12-24</lastmod>
-  </url>
-  <url>
-    <loc>https://troroorosi.github.io/kintai-rpa/</loc>
-    <lastmod>2026-12-25</lastmod>
-  </url>
+  <url><loc>https://troroorosi.github.io/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://troroorosi.github.io/en/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://troroorosi.github.io/csv-check/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://troroorosi.github.io/kintai-rpa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://troroorosi.github.io/nagashikomi/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://troroorosi.github.io/epub-sample/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://troroorosi.github.io/claude-gate/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://troroorosi.github.io/script-check/</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>
