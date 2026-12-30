@@ -59,6 +59,9 @@ S = dict(
   ("open-reaudit-lab", "https://troroorosi.github.io/open-reaudit-lab/", '公開データから再計算し、条件による差をブラウザで確かめる実験室。（<a href="https://github.com/TroroOrosi/open-reaudit-lab">コード・手順と限界</a>）'),
   ("edit-delegation-audit", G+"TroroOrosi/edit-delegation-audit", '自分の直しの記録を見せたAIに続きを任せてよいか、任せる前に手元で試す道具と5本の再計算記録（Python）。'),
   ("plant-check", G+"TroroOrosi/plant-check", "AIにCLAUDE.mdを掃除させる前に、要る行まで消さないかを写しで試します。Pythonが要り、説明は英語です。"),
+  ("AIと仕事を分担する", G+"TroroOrosi/ai-work-handoff/blob/main/organization/README.md",
+   '作る役と確かめる役を別のチャットに分け、次の担当に渡す手順。'
+   f'<a href="{G}TroroOrosi/ai-work-handoff">一度だけ頼むときの手順</a>もあります。'),
  ],
  toolmore='ほかの測定と道具は<a href="https://github.com/TroroOrosi?tab=repositories">GitHubの一覧</a>にあります。',
  abh="この活動", ab=[

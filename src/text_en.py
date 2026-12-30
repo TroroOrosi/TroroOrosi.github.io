@@ -59,6 +59,9 @@ S = dict(
   ("plant-check", G+"TroroOrosi/plant-check", "Before an AI tidies your CLAUDE.md, find out on a copy whether it deletes lines you need. Requires Python."),
   ("Side by side (Japanese)", "https://troroorosi.github.io/yoko/", 'Puts your sentence next to the abstract of the paper it cites. You read both and decide. (<a href="https://github.com/TroroOrosi/yoko">Code, steps &amp; limits</a>)'),
   ("DOI check for Japanese papers (Japanese)", "https://troroorosi.github.io/ja-doi-check/", 'Looks up a whole reference list in your browser, including J-STAGE. “Could not confirm” does not mean the paper does not exist. (<a href="https://github.com/TroroOrosi/ja-doi-check">Code, steps &amp; limits</a>)'),
+  ("Share work between AI chats", G+"TroroOrosi/ai-work-handoff/blob/main/organization/README.md",
+   'A Japanese guide to handing off work between a maker, a reviewer, and the next person. '
+   f'<a href="{G}TroroOrosi/ai-work-handoff">Guide for a single request (Japanese)</a>.'),
  ],
  toolmore='Other tools and measurements are in the <a href="https://github.com/TroroOrosi?tab=repositories">list on GitHub</a>.',
  abh="About", ab=[
